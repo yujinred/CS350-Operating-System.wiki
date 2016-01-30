@@ -42,3 +42,13 @@ So we need to cleanup the spin lock and destroy the wait channel too, because we
 Unfortunately we can't copy what semaphores did in our acquire function. 
 We need to figure out what fundamentally means to acquire the lock.
 
+How we use locks is to acquire the lock before we enter the critical section, then release the lock after we leave the critical section.
+
+```C
+// First assume we have created a lock called myLock
+lock_acquire(myLock); // acquire the lock to stop other threads from entering this section
+// critical section
+lock_release(myLock); // release the lock to allow other threads to enter
+```
+
+
