@@ -107,4 +107,37 @@ It's implementation is similar to test-and-set.
 ```C
 while(CompareAndSwap(&lock->flag, 0, 1) == 1);
 ``` 
+## Load-Linked and Store-Conditional
 
+So what does these two have to do with building a lock? Well, they are crucial to our process of building a lock.
+
+What **Load-Linked** basically does is to fetch a value from memory and place it in a register.
+
+What **Store-conditional** does is check if there is any intervening stores to this address. 
+* If there is none
+  * Then return 1 and update the value of the address
+* If there is intervening stores
+  * Then return 0 and do nothing
+
+To use these new functions, we can use Load-Linked to check if someone else has the lock. Then after we get past load-linked, we can set the value using store-conditional. 
+
+The key difference between previous locks we implemented (maybe other than the test-and-set or compare-and-swap) is the fact that even if both threads went through the check and got interrupted; we can still make sure they don't both update flag at the same time!
+
+## Fetch-and-Add
+
+The last one of our hardware primitives is **fetch and add**. It atomically returns the old value while incrementing it.
+
+```C
+int FetchAndAdd(int *ptr) {
+    int old = *ptr;
+    *ptr = old + 1;
+    return old;
+}
+```
+
+This is used in Ticket Lock. Basically, every lock is given a ticket on when is their turn. And When the turn number reaches your ticket number you get to go on the critical section. This makes sure that everyone gets a fair share of the CS.
+
+The problem with all these locks is that it all wastes time spinning on the CPU. We need to find a more efficient solution,
+so let's go to part 2.
+
+[[part 2|locks part 2]]
