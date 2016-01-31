@@ -50,5 +50,61 @@ lock_acquire(myLock); // acquire the lock to stop other threads from entering th
 // critical section
 lock_release(myLock); // release the lock to allow other threads to enter
 ```
+We can see that this is similar to the semaphore implementation of `P()` with initial value of 1.
+However, the difference between the semaphore and lock is that the lock must be released by the thread that acquire that lock. In other words, no other threads can release the lock for the one that acquired it.
 
+# LONG ASIDE
+
+We might need to understand what **test-and-set instruction** (atomic exchange).
+We also don't want **spin waiting**: meaning that a thread spins in a while loop waiting until the lock has been unlocked.
+
+What is test-and-set? Here is an example
+
+```C
+// set the old value to new and return the old value
+int TestAndSet(int *old_ptr, int new) {
+    int old = *old_ptr;
+    *old_ptr = new;
+    return old;
+}
+// Although this is what TestAndSet does, it is actually atomic
+```
+* This set of operations are performed atomically (It can't be interrupted)
+* Enable you to "test" the old value
+* While also "setting" the new value
+
+With this we can do this!
+
+```C
+while(TestAndSet(&lock->flag, 1) == 1);
+``` 
+Because the test and Set actions are atomic, it ensure that only 1 thread holds the lock at any given time.
+This is also what the Spin-lock implements.
+
+There are three conditions that any locks must be met:
+* Correctness
+  * Does it provide mutual exclusion?
+* Fairness
+  * How fair is it to other waiting threads?
+  * Can you guarantee that other threads can enter the critical section?
+* Performance
+  * How does it perform on a single processor or multiprocessors?
+
+We have another way to get the lock. Which is called **Compare and Swap**.
+
+```C
+int CompareAndSwap(int *ptr, int expected, int new) {
+    int actual = *ptr;
+    if (actual == expected) {
+        *ptr = new;
+    }
+    return actual;
+}
+```
+
+It's implementation is similar to test-and-set.
+
+```C
+while(CompareAndSwap(&lock->flag, 0, 1) == 1);
+``` 
 
