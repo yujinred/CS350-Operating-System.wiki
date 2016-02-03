@@ -32,6 +32,8 @@ Pair this idea up with a queue to determine who gets the lock next to prevent st
 
 We can also pair this with a spin-lock around the flag and queue manipulation, but it's ok because it doesn't spin too long due to our implementation.
 
-# Adding Threads to Data Structures
+# Back to Lock_Acquire
+
+We need a way to checking who created the original lock and if the original caller is 
 
 
